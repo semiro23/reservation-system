@@ -20,10 +20,12 @@ app.get("/", (req, res) => {
   res.send("Hotel Reservation API is running...");
 });
 
-// route stubs (create these files below)
+// routes
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/hotels", require("./routes/hotelRoutes"));
 app.use("/api/bookings", require("./routes/bookingRoutes"));
+app.use("/api/wishlist", require("./routes/wishlistRoutes"));
+app.use("/api/reviews", require("./routes/reviewRoutes"));
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

@@ -8,6 +8,53 @@ const calculateNights = (checkIn, checkOut) => {
   return Math.ceil((checkOut - checkIn) / oneDay);
 };
 
+// Helper function to check room availability
+const checkAvailability = async (hotelId, checkIn, checkOut, requestedRooms) => {
+  try {
+    const hotel = await Hotel.findById(hotelId);
+    if (!hotel) return false;
+
+    // Find overlapping bookings
+    const overlappingBookings = await Booking.find({
+      hotel: hotelId,
+      status: { $in: ["pending", "confirmed"] },
+      $or: [
+        { checkIn: { $lt: checkOut }, checkOut: { $gt: checkIn } }
+      ]
+    });
+
+    // Calculate total booked rooms
+    const bookedRooms = overlappingBookings.reduce((sum, booking) => sum + booking.rooms, 0);
+    const availableRooms = hotel.rooms - bookedRooms;
+
+    return availableRooms >= requestedRooms;
+  } catch (err) {
+    console.error("Availability check error:", err);
+    return false;
+  }
+};
+
+// Export availability check for use in other controllers
+exports.checkAvailability = async (req, res) => {
+  try {
+    const { hotelId, checkIn, checkOut, rooms } = req.query;
+
+    if (!hotelId || !checkIn || !checkOut || !rooms) {
+      return res.status(400).json({ message: "Missing required parameters" });
+    }
+
+    const checkInDate = new Date(checkIn);
+    const checkOutDate = new Date(checkOut);
+
+    const isAvailable = await checkAvailability(hotelId, checkInDate, checkOutDate, parseInt(rooms));
+
+    return res.json({ available: isAvailable });
+  } catch (err) {
+    console.error("Check availability error:", err);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+
 exports.create = async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -33,6 +80,12 @@ exports.create = async (req, res) => {
 
     if (checkInDate < new Date()) {
       return res.status(400).json({ message: "Check-in date cannot be in the past" });
+    }
+
+    // Check availability
+    const isAvailable = await checkAvailability(hotelId, checkInDate, checkOutDate, rooms);
+    if (!isAvailable) {
+      return res.status(400).json({ message: "Not enough rooms available for selected dates" });
     }
 
     // Calculate total price

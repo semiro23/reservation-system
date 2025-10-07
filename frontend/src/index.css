@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* Reset and base styles */
 * {
   margin: 0;
@@ -6,13 +10,13 @@
 }
 
 :root {
-  /* Color palette */
-  --primary-color: #2563eb;
-  --primary-hover: #1d4ed8;
-  --secondary-color: #64748b;
-  --success-color: #059669;
-  --error-color: #dc2626;
-  --warning-color: #d97706;
+  /* Booking.com Color palette */
+  --primary-color: #003580;
+  --primary-hover: #00224f;
+  --secondary-color: #0071c2;
+  --success-color: #008009;
+  --error-color: #cc0000;
+  --warning-color: #febb02;
   
   /* Neutral colors */
   --white: #ffffff;
@@ -319,7 +323,8 @@ a:hover {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 /* Responsive design */

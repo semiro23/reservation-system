@@ -8,6 +8,10 @@ export const getUserBookings = () => {
   return api.get("/bookings").then(r => r.data);
 };
 
+export const listBookings = () => {
+  return api.get("/bookings").then(r => r.data);
+};
+
 export const getBooking = (id) => {
   return api.get(`/bookings/${id}`).then(r => r.data);
 };
